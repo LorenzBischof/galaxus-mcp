@@ -15,8 +15,7 @@
     "start": "node dist/index.js",
     "smoke": "node scripts/smoke.mjs",
     "refresh-hashes": "node scripts/refresh-hashes.mjs",
-    "check-hashes": "node scripts/check-hashes.mjs",
-    "release-hashes": "bash scripts/release-hashes.sh"
+    "check-hashes": "node scripts/check-hashes.mjs"
   },
   "dependencies": {
     "@modelcontextprotocol/sdk": "^1.12.0",
