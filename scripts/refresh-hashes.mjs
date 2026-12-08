@@ -22,8 +22,10 @@ const HOST = process.env.GALAXUS_HOST ?? "https://www.galaxus.ch";
 
 // Pages chosen so that between them they exercise every operation the server relies on.
 const PAGES = [
-  `${HOST}/en/search?q=logitech%20mx%20master`,
+  // First: on a later visit it renders server-side from cached scripts and neither sends
+  // productTypeProductListRelayQuery nor loads a bundle carrying it.
   `${HOST}/en/s1/producttype/mouse-62`,
+  `${HOST}/en/search?q=logitech%20mx%20master`,
   `${HOST}/en/s1/product/logitech-mx-master-3s-wireless-mouse-61318913`,
   `${HOST}/en/brand/logitech-292`,
 ];
