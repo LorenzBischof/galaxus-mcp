@@ -9,6 +9,7 @@
     "brandProductListRelayQuery": "d8e664ac0b4ae817eb0af5c7c8f115e9",
     "useInstantSearchApiQuery": "ae2c58d2f8d8120f3cb82f910f5c0fad",
     "similarProductsProductDetailPageRecommenderQuery": "91beea796a4bc9be118ddf36a65f9259",
-    "accessoriesProductDetailPageRecommenderQuery": "d4ffae5f2d13c48edf7568dec5c6a05d"
+    "accessoriesProductDetailPageRecommenderQuery": "d4ffae5f2d13c48edf7568dec5c6a05d",
+    "productSalesRankingProductDetailPageRecommenderQuery": "c5a6e3e3db8f3830de67dd9f6f174589"
   }
 }

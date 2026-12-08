@@ -131,6 +131,7 @@ export class GalaxusClient {
 export const globalId = {
   product: (databaseId: number | string) => Buffer.from(`Product\nd${databaseId}`).toString("base64"),
   brand: (databaseId: number | string) => Buffer.from(`Brand\ni${databaseId}`).toString("base64"),
+  productType: (databaseId: number | string) => Buffer.from(`ProductType\ni${databaseId}`).toString("base64"),
   sector: (databaseId: number | string) => Buffer.from(`Sector\ni${databaseId}`).toString("base64"),
   /** Navigation item for a product type; the shop also accepts this short form of the tree path. */
   productTypeNavigation: (productTypeId: number | string) =>

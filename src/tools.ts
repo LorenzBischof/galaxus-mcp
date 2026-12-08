@@ -302,17 +302,39 @@ export function buildTools(client: GalaxusClient) {
       name: "galaxus_related_products",
       title: "Find related products",
       description:
-        "Products related to a given one: `similar` for alternatives to compare against, `accessories` for add-ons.",
+        "Products related to a given one: `similar` for alternatives to compare against, `accessories` for add-ons, " +
+        "`bestsellers` for the 10 best-selling products in its category (`sales_rank` 1 sells best).",
       schema: {
         product: z.string().describe("Numeric product id or Galaxus product URL."),
-        kind: z.enum(["similar", "accessories"]).default("similar").describe("Which relationship to follow."),
+        kind: z.enum(["similar", "accessories", "bestsellers"]).default("similar").describe("Which relationship to follow."),
         limit: z.number().int().min(1).max(30).default(10).describe("How many related products to return."),
       },
       handler: async (args: any) => {
         const id = productIdFromInput(args.product);
         const productId = globalId.product(id);
         const limit = args.limit ?? 10;
-        const kind: "similar" | "accessories" = args.kind ?? "similar";
+        const kind: "similar" | "accessories" | "bestsellers" = args.kind ?? "similar";
+
+        if (kind === "bestsellers") {
+          // The ranking is per category and the shop wants it as an id; the product page names it.
+          const categoryId = (await queryProductDetail(client, id)).product?.productType?.databaseId;
+          if (!categoryId) throw new GalaxusError(`No product found for "${args.product}".`);
+          const data = await client.query<any>("productSalesRankingProductDetailPageRecommenderQuery", {
+            productId,
+            productTypeId: globalId.productType(categoryId),
+            debug: null,
+          });
+          const edges = data.productTypeById?.productSalesRankingRecommendations?.edges ?? [];
+          return {
+            product_id: Number(id),
+            kind,
+            category_id: categoryId,
+            products: edges.slice(0, limit).map((edge: any) => ({
+              ...shapeProductSummary(edge?.node?.product, client),
+              sales_rank: edge?.node?.product?.salesRankInProductType ?? null,
+            })),
+          };
+        }
 
         // Each recommender takes a different variable set; only `similar` is paginated.
         const request = {

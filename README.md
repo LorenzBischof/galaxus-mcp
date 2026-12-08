@@ -13,7 +13,7 @@ Nothing that requires a login (no cart, no orders, no account data).
 | `galaxus_autocomplete` | Type-ahead: search-term suggestions and a few direct product hits. |
 | `galaxus_browse_category` | List a category (product type) without a search term. |
 | `galaxus_browse_brand` | List a brand's products. |
-| `galaxus_related_products` | Alternatives (`similar`), complements (`bought_together`), add-ons (`accessories`). |
+| `galaxus_related_products` | Alternatives (`similar`), add-ons (`accessories`), the category's sales ranking (`bestsellers`). |
 | `galaxus_get_review_summary` | Average rating, rating count, the pros/cons reviewers mention most, and independent test reports. |
 
 Every list tool supports `filters`, `min_price` / `max_price`, `sort`

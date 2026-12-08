@@ -55,6 +55,13 @@ await check("galaxus_related_products", { product: String(productId), kind: "sim
   `${r.products.length} similar, e.g. ${r.products[0]?.name}`,
 );
 
+await check(
+  "galaxus_related_products",
+  { product: String(productId), kind: "bestsellers", limit: 5 },
+  (r) => `${r.products.length} bestsellers in category ${r.category_id}, #${r.products[0]?.sales_rank}: ${r.products[0]?.name}`,
+  "galaxus_related_products (bestsellers)",
+);
+
 await check("galaxus_get_review_summary", { product: String(productId) }, (r) =>
   `${r.rating}★ from ${r.rating_count} | pros: ${r.pros.slice(0, 3).join("/")} | cons: ${r.cons.slice(0, 3).join("/")} | ${r.test_reports.length} test reports`,
 );
