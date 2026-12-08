@@ -9,12 +9,12 @@ Nothing that requires a login (no cart, no orders, no account data).
 | Tool | What it does |
 | --- | --- |
 | `galaxus_search` | Full-text search. Returns products plus the facets you can narrow with. |
-| `galaxus_get_product` | Everything about one product: price, stock, specs, variants, price history, warranty. |
+| `galaxus_get_product` | Everything about one product: price, stock, store pickup, specs, variants, price history, warranty, sales rank, the brand's return and warranty rates. |
 | `galaxus_autocomplete` | Type-ahead: search-term suggestions and a few direct product hits. |
 | `galaxus_browse_category` | List a category (product type) without a search term. |
 | `galaxus_browse_brand` | List a brand's products. |
-| `galaxus_related_products` | Alternatives (`similar`), complements (`bought_together`), add-ons (`accessories`). |
-| `galaxus_get_review_summary` | Average rating, rating count, and the pros/cons reviewers mention most. |
+| `galaxus_related_products` | Alternatives (`similar`), add-ons (`accessories`), the category's sales ranking (`bestsellers`). |
+| `galaxus_get_review_summary` | Average rating, rating count, the pros/cons reviewers mention most, and independent test reports. |
 
 Every list tool supports `filters`, `min_price` / `max_price`, `sort`
 (`RELEVANCE`, `LOWEST_PRICE`, `HIGHEST_PRICE`, `RATING`, `NEWEST`, `AVAILABILITY`), `limit` and
@@ -111,7 +111,7 @@ operation with empty variables tells you whether its hash is alive: a live one c
 missing variable, a rotated one rejects the key. That is one tiny request per operation:
 
 ```bash
-npm run check-hashes    # exits 0 if all hashes are current, 1 if any rotated
+npm run check-hashes    # exits 0 if all hashes are current, 1 if any rotated, 2 if any unverifiable
 ```
 
 **Fixing.** Re-capture and rebuild:
@@ -133,17 +133,12 @@ see, rather than writing a broken one.
 It runs **headed on purpose** — headless Chromium gets blocked. Expect a browser window for about a
 minute; don't close it. Commit the resulting `src/operations.json` diff.
 
-**Automatically.** `.github/workflows/refresh-hashes.yml` runs `check-hashes` daily. That step needs
-no browser, so the usual run is cheap and silent. Only when a hash has actually rotated does it
-install Chromium, re-capture the hashes with a headed browser on a virtual display
-(`xvfb-run`, since headless is blocked), re-verify with `check-hashes` and `smoke`, and open a PR
-with the new `src/operations.json`. You can also trigger it by hand from the Actions tab, with
-`force` to re-capture even while the current hashes still work.
-
-One caveat: the workflow talks to Galaxus from a GitHub-hosted runner, and the shop's bot protection
-judges by IP as well as by browser. If those datacenter IPs turn out to be blocked, the capture step
-will fail there — run `npm run refresh-hashes` locally instead (or point the workflow at a
-self-hosted runner). Nothing else about the server depends on this: it is a maintenance path only.
+**Automatically.** `.github/workflows/refresh-hashes.yml` runs `check-hashes` nightly. When a hash
+has rotated, it re-captures them headed on a virtual display (this works from GitHub-hosted runners),
+verifies them with `check-hashes` and `smoke`, and opens a PR. A failed run is the alert: the shop
+could not be checked, the capture missed an operation, or the new hashes did not pass. Run it from
+the Actions tab with `force` to re-capture without a rotation. Opening the PR needs *Allow GitHub
+Actions to create and approve pull requests* in the repository's Actions settings.
 
 ## Two behaviours worth knowing
 

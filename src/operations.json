@@ -1,16 +1,15 @@
 {
   "_comment": "Persisted GraphQL operation hashes for the Galaxus/Digitec storefront. These rotate when the shop deploys a new frontend. Regenerate with `npm run refresh-hashes`.",
-  "_capturedAt": "2026-07-12",
-  "_clientVersion": "master-20260710-2213-29120628543-1",
+  "_capturedAt": "2026-12-08",
+  "_clientVersion": "master-20261207-1714-47863812280-1",
   "operations": {
-    "useSearchDataQuery": "b3cd876a702ec9026e04cc4b724cbc8d",
-    "productDetailPageQuery": "0015b7bc2ae130df73f87779149e1eee",
-    "productTypeProductListRelayQuery": "07132f09fd7b6787f743818562c82715",
-    "brandProductListRelayQuery": "45412eb9fca47c361a76e3546526d6cb",
+    "useSearchDataQuery": "f3d1efc163b0cf83f6f6a6eb6b09a0dd",
+    "productDetailPageQuery": "7e9a682835b31e3b67415ea63d691ceb",
+    "productTypeProductListRelayQuery": "619e5d4f53bf172c39dada5fee4d5d70",
+    "brandProductListRelayQuery": "d8e664ac0b4ae817eb0af5c7c8f115e9",
     "useInstantSearchApiQuery": "ae2c58d2f8d8120f3cb82f910f5c0fad",
-    "productRatingsModuleInnerQuery": "091ee39ec561acd3ee7eb7aeda633458",
-    "similarProductsProductDetailPageRecommenderQuery": "b9df1e63c104eeed0d1750e2880f232d",
-    "productsOftenBoughtTogetherProductDetailPageRecommenderQuery": "9b98124d146b7149de029c947f78afde",
-    "accessoriesProductDetailPageRecommenderQuery": "49844e19d9ea6dcc83ab82fb938bc03f"
+    "similarProductsProductDetailPageRecommenderQuery": "91beea796a4bc9be118ddf36a65f9259",
+    "accessoriesProductDetailPageRecommenderQuery": "d4ffae5f2d13c48edf7568dec5c6a05d",
+    "productSalesRankingProductDetailPageRecommenderQuery": "c5a6e3e3db8f3830de67dd9f6f174589"
   }
 }

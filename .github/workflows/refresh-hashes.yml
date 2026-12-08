@@ -1,16 +1,19 @@
 name: Refresh persisted query hashes
 
 # Galaxus rotates its persisted GraphQL operation hashes whenever it ships a new frontend, which
-# breaks every tool at once. This checks daily and opens a PR with fresh hashes when they move.
+# breaks every tool at once. This checks nightly and opens a PR with fresh hashes when they move.
+# A failed run is the alert: the shop could not be checked, or the capture missed an operation.
 on:
   schedule:
-    - cron: "17 6 * * *"
+    - cron: "17 2 * * *"
   workflow_dispatch:
     inputs:
       force:
         description: "Re-capture hashes even if the current ones still work"
         type: boolean
         default: false
+
+concurrency: refresh-hashes
 
 permissions:
   contents: write
@@ -19,34 +22,34 @@ permissions:
 jobs:
   refresh:
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
-          node-version: 20
+          node-version: 22
           cache: npm
 
       - run: npm ci
       - run: npm run build
 
-      # Cheap probe: one tiny request per operation, no browser. A rotated hash is reported by the
-      # shop in-band (HTTP 200 + "persisted operation key is invalid"), so this is a reliable signal.
+      # Cheap probe: one tiny request per operation, no browser. Exit 1 means a hash rotated; exit 2
+      # means the shop did not answer as expected, which proves nothing, so the run fails.
       - name: Check whether hashes are still valid
         id: check
         run: |
-          if npm run check-hashes; then
-            echo "stale=false" >> "$GITHUB_OUTPUT"
-          else
-            echo "stale=true" >> "$GITHUB_OUTPUT"
-          fi
+          status=0
+          npm run check-hashes || status=$?
+          echo "stale=$([ "$status" -eq 1 ] && echo true || echo false)" >> "$GITHUB_OUTPUT"
+          [ "$status" -le 1 ]
 
       - name: Install Chromium
         if: steps.check.outputs.stale == 'true' || inputs.force
         run: npx playwright install --with-deps chromium
 
       # The shop's bot protection rejects headless Chromium, so the capture runs a real headed
-      # browser on a virtual display.
+      # browser on a virtual display. It fails when it misses an operation.
       - name: Re-capture hashes
         if: steps.check.outputs.stale == 'true' || inputs.force
         run: xvfb-run -a npm run refresh-hashes
@@ -60,16 +63,15 @@ jobs:
 
       - name: Open a pull request
         if: steps.check.outputs.stale == 'true' || inputs.force
-        uses: peter-evans/create-pull-request@v7
+        uses: peter-evans/create-pull-request@v8
         with:
           branch: chore/refresh-operation-hashes
           title: "chore: refresh Galaxus persisted query hashes"
           commit-message: "chore: refresh Galaxus persisted query hashes"
           body: |
-            Galaxus rotated its persisted GraphQL operation hashes, so the previous ones were being
-            rejected and every tool was failing.
+            Hashes re-captured from the live storefront by `npm run refresh-hashes`, after
+            `npm run check-hashes` found a rotated one or the run was forced.
 
-            These hashes were re-captured from the live storefront by `npm run refresh-hashes`.
             `npm run check-hashes` and `npm run smoke` both passed against the live shop on the new
             values before this PR was opened.
           add-paths: src/operations.json
