@@ -133,20 +133,12 @@ see, rather than writing a broken one.
 It runs **headed on purpose** — headless Chromium gets blocked. Expect a browser window for about a
 minute; don't close it. Commit the resulting `src/operations.json` diff.
 
-**One command (home machine with a display).** GitHub-hosted runners are blocked by the shop; this
-is the path that actually updates hashes:
-
-```bash
-npm run release-hashes
-```
-
-That recaptures headed, `check-hashes`s, commits `src/operations.json`, pushes `main`, and if `asus`
-is reachable runs `homelab-config/scripts/galaxus-mcp-sync-ref.sh --apply` (pin PR + container rebuild).
-`SKIP_HOMELAB=1` skips the pin/rebuild. Arch/Distrobox needs Chromium libs once (`nspr`, `nss`, GTK, …).
-
-**Automatically.** `.github/workflows/refresh-hashes.yml` runs `check-hashes` daily (no browser).
-Capture on `ubuntu-latest` usually fails (datacenter IP). Triggering it from the Actions tab is a
-staleness check, not a substitute for `npm run release-hashes`.
+**Automatically.** `.github/workflows/refresh-hashes.yml` runs `check-hashes` nightly. When a hash
+has rotated, it re-captures them headed on a virtual display (this works from GitHub-hosted runners),
+verifies them with `check-hashes` and `smoke`, and opens a PR. A failed run is the alert: the shop
+could not be checked, the capture missed an operation, or the new hashes did not pass. Run it from
+the Actions tab with `force` to re-capture without a rotation. Opening the PR needs *Allow GitHub
+Actions to create and approve pull requests* in the repository's Actions settings.
 
 ## Two behaviours worth knowing
 
