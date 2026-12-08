@@ -191,8 +191,9 @@ export function buildTools(client: GalaxusClient) {
       name: "galaxus_get_product",
       title: "Get product details",
       description:
-        "Full detail for one product: price and previous price, availability and stock, rating, full specifications, " +
-        "variants, price-history summary, warranty and return policy. Accepts a numeric product id or a Galaxus product URL.",
+        "Full detail for one product: price and previous price, availability, stock and store pickup, rating, full " +
+        "specifications, variants, price-history summary, warranty and return policy, sales rank in its category, and the " +
+        "brand's return and warranty rates there. Accepts a numeric product id or a Galaxus product URL.",
       schema: {
         product: z.string().describe("Numeric product id (e.g. 61318913) or a full Galaxus product URL."),
       },

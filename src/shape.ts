@@ -43,6 +43,34 @@ function expectedDelivery(estimation: MailDeliveryEstimation | null | undefined)
   return null;
 }
 
+/** Store pickup: each showroom with the time the order can be collected there. */
+function pickupLocations(pickup: any) {
+  return (pickup?.locations ?? [])
+    .map((location: any) => ({
+      location: location?.shopSite?.name ?? null,
+      ready_at: location?.deliveryEstimation?.collectableAt ?? null,
+    }));
+}
+
+/**
+ * The shop's "warranty and return rates" block: how this brand does within the product's category,
+ * next to the category median. Return and warranty-case rates are percentages, repair time is working days.
+ * The shop only lists a few brands per score, so `brand` is null when this one is not among them;
+ * `is_significant` is the shop's own flag for whether the brand's figure rests on enough data.
+ */
+function afterSalesScores(scores: any) {
+  if (!scores) return null;
+  const pick = (group: any) => {
+    const own = (group?.mostRelevant ?? []).find((entry: any) => entry?.isCurrentBrand);
+    return { brand: own?.score ?? null, is_significant: own?.isSignificant ?? null, category_median: group?.bounds?.median ?? null };
+  };
+  return {
+    return_rate_pct: pick(scores.returnScores),
+    warranty_case_rate_pct: pick(scores.warrantyScores),
+    warranty_repair_working_days: pick(scores.throughputTimeScores),
+  };
+}
+
 export interface ProductSummary {
   id: number;
   name: string;
@@ -164,6 +192,12 @@ export function shapeProductDetail(product: any, client: GalaxusClient) {
     marketplace: product.offer?.shopOfferType === "MARKETPLACE",
     stock_count: mail?.stockStatus?.availableQuantity ?? null,
     expected_delivery: expectedDelivery(mail?.deliveryEstimation),
+    pickup: pickupLocations(product.availability?.realTimeAvailability?.pickup),
+    sales_rank_in_category: product.salesRankInProductType ?? null,
+    highlights: (product.summary?.content ?? [])
+      .map((item: any) => [item?.title, item?.description].filter(Boolean).join(": "))
+      .filter(Boolean),
+    after_sales: afterSalesScores(product.afterSalesScores),
     breadcrumbs: (product.productType?.breadcrumbs ?? []).map((b: any) => b?.name).filter(Boolean),
     description: product.description ?? null,
     key_specs: specsToRecord(product.keySpecificationGroup?.specifications),

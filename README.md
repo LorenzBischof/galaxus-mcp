@@ -9,7 +9,7 @@ Nothing that requires a login (no cart, no orders, no account data).
 | Tool | What it does |
 | --- | --- |
 | `galaxus_search` | Full-text search. Returns products plus the facets you can narrow with. |
-| `galaxus_get_product` | Everything about one product: price, stock, specs, variants, price history, warranty. |
+| `galaxus_get_product` | Everything about one product: price, stock, store pickup, specs, variants, price history, warranty, sales rank, the brand's return and warranty rates. |
 | `galaxus_autocomplete` | Type-ahead: search-term suggestions and a few direct product hits. |
 | `galaxus_browse_category` | List a category (product type) without a search term. |
 | `galaxus_browse_brand` | List a brand's products. |

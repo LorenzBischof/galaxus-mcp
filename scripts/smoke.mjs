@@ -36,7 +36,7 @@ await check(
 );
 
 await check("galaxus_get_product", { product: String(productId) }, (r) =>
-  `${r.brand} ${r.name} CHF${r.price} | ${r.availability} | ${Object.keys(r.specifications).length} spec groups | history ${JSON.stringify(r.price_history)}`,
+  `${r.brand} ${r.name} CHF${r.price} | ${r.availability} | ${Object.keys(r.specifications).length} spec groups | warranty ${r.warranty} | ${r.pickup.length} pickup sites | returns ${r.after_sales?.return_rate_pct?.brand}%`,
 );
 
 await check("galaxus_autocomplete", { query: "logite" }, (r) =>
