@@ -139,6 +139,21 @@ const listShape = {
   cursor: z.string().nullish().describe("Pass `next_cursor` from a previous result to page further."),
 };
 
+/** The product page's own query: product detail, ratings, review keywords and test reports in one request. */
+function queryProductDetail(client: GalaxusClient, id: string) {
+  return client.query<any>("productDetailPageQuery", {
+    // The shop resolves the slug by its trailing id, so the numeric id alone is a valid slug.
+    slug: id,
+    path: `/${client.language}/s1/product/${id}`,
+    shopArea: "RETAIL",
+    tagIds: [],
+    olderThan3MonthTimestamp: new Date(Date.now() - 90 * 24 * 3600 * 1000).toISOString(),
+    isSSR: true,
+    hasTrustLevelLowAndIsNotEProcurement: false,
+    adventCalendarEnabled: false,
+  });
+}
+
 export function buildTools(client: GalaxusClient) {
   return [
     {
@@ -183,17 +198,7 @@ export function buildTools(client: GalaxusClient) {
       },
       handler: async (args: any) => {
         const id = productIdFromInput(args.product);
-        const data = await client.query<any>("productDetailPageQuery", {
-          // The shop resolves the slug by its trailing id, so the numeric id alone is a valid slug.
-          slug: id,
-          path: `/${client.language}/s1/product/${id}`,
-          shopArea: "RETAIL",
-          tagIds: [],
-          olderThan3MonthTimestamp: new Date(Date.now() - 90 * 24 * 3600 * 1000).toISOString(),
-          isSSR: true,
-          hasTrustLevelLowAndIsNotEProcurement: false,
-          adventCalendarEnabled: false,
-        });
+        const data = await queryProductDetail(client, id);
         const product = shapeProductDetail(data.product, client);
         if (!product) throw new GalaxusError(`No product found for "${args.product}".`);
         return product;
@@ -339,30 +344,18 @@ export function buildTools(client: GalaxusClient) {
       title: "Summarise what reviewers say",
       description:
         "What customers think of a product: the average rating, how many people rated it, and the pros and cons " +
-        "reviewers mention most often. Individual review texts are not exposed by the shop's API.",
+        "reviewers mention most often, plus the independent test reports (tester, grade, placement) the shop lists. " +
+        "Individual review texts are not exposed by the shop's API.",
       schema: {
         product: z.string().describe("Numeric product id or Galaxus product URL."),
       },
       handler: async (args: any) => {
         const id = productIdFromInput(args.product);
-        // Keywords and the rating summary live in different operations, so fetch both.
-        const [keywordData, detailData] = await Promise.all([
-          client.query<any>("productRatingsModuleInnerQuery", { id: globalId.product(id) }),
-          client.query<any>("productDetailPageQuery", {
-            slug: id,
-            path: `/${client.language}/s1/product/${id}`,
-            shopArea: "RETAIL",
-            tagIds: [],
-            olderThan3MonthTimestamp: new Date(Date.now() - 90 * 24 * 3600 * 1000).toISOString(),
-            isSSR: true,
-            hasTrustLevelLowAndIsNotEProcurement: false,
-            adventCalendarEnabled: false,
-          }),
-        ]);
+        const detailData = await queryProductDetail(client, id);
 
         const product = detailData.product;
         if (!product) throw new GalaxusError(`No product found for "${args.product}".`);
-        const keywords = keywordData.productById?.reviewsKeywords;
+        const keywords = product.reviewsKeywords;
 
         return {
           product_id: Number(id),
@@ -373,6 +366,16 @@ export function buildTools(client: GalaxusClient) {
           cons: (keywords?.contras ?? []).map((k: any) => k.displayName),
           test_report_count: product.testReports?.totalCount ?? 0,
           test_report_average_grade: product.testReports?.averageGrade ?? null,
+          test_reports: (product.testReportsList?.edges ?? []).map((edge: any) => ({
+            tester: edge?.node?.testerName ?? null,
+            title: edge?.node?.title ?? null,
+            grade: edge?.node?.grade ?? null,
+            score: edge?.node?.gradePercental ?? null,
+            tester_grade: edge?.node?.testerGrade ?? null,
+            placement: edge?.node?.placement ?? null,
+            products_tested: edge?.node?.totalNumberOfProducts ?? null,
+            tested_at: edge?.node?.testedAt ?? null,
+          })),
         };
       },
     },

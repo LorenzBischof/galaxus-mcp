@@ -56,7 +56,7 @@ await check("galaxus_related_products", { product: String(productId), kind: "sim
 );
 
 await check("galaxus_get_review_summary", { product: String(productId) }, (r) =>
-  `${r.rating}★ from ${r.rating_count} | pros: ${r.pros.slice(0, 3).join("/")} | cons: ${r.cons.slice(0, 3).join("/")}`,
+  `${r.rating}★ from ${r.rating_count} | pros: ${r.pros.slice(0, 3).join("/")} | cons: ${r.cons.slice(0, 3).join("/")} | ${r.test_reports.length} test reports`,
 );
 
 console.log();
