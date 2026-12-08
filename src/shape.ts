@@ -178,7 +178,7 @@ export function shapeProductDetail(product: any, client: GalaxusClient) {
     ),
     price_history: shapePriceHistory(product.priceHistory),
     energy_efficiency: product.energyEfficiency?.energyEfficiencyLabel ?? null,
-    warranty: product.warrantyDescription?.description ?? null,
+    warranty: (product.warranties ?? []).map((w: any) => w?.description).filter(Boolean).join("; ") || null,
     return_policy: product.returnPolicy?.description ?? null,
     variants: (product.variantGroups?.edges ?? []).flatMap((groupEdge: any) => {
       const group = groupEdge?.node;
@@ -193,7 +193,7 @@ export function shapeProductDetail(product: any, client: GalaxusClient) {
       .slice(0, 5)
       .map((edge: any) => client.imageUrl(edge?.node?.relativeUrl))
       .filter(Boolean),
-    questions_answered: product.answeredQuestions?.totalCount ?? null,
+    questions: product.questionSummary?.questionCount ?? null,
     test_reports: product.testReports?.totalCount ?? null,
   };
 }
